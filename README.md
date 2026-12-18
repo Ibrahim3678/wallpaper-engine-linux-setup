@@ -15,6 +15,20 @@ The setup program downloads the pinned upstream releases and checks their SHA-25
 
 Use `./setup.sh --cli` for terminal setup. See [the guide](src/GUIDE.html) for Steam library selection, playback, settings and troubleshooting. Existing settings and replaced files are backed up.
 
+## Wallpaper categories and controls
+
+The library includes a Genre filter using [Wallpaper Engine's Steam Workshop tags](https://steamcommunity.com/app/431960/workshop/?l=english).
+Selecting a wallpaper opens its preview sidebar with the wallpaper's own
+properties near the top. Supported controls include switches, sliders,
+choices, colors, text inputs, file paths, and shortcuts. Changes are saved
+per wallpaper and passed to the renderer. Linux playback options remain
+available further down the sidebar.
+
+The installer retains the original AppImage and patches a separately
+extracted copy of the pinned WE Manager release. Controls depend on the
+wallpaper exposing a property and the Linux renderer supporting it.
+Some Windows-only features and scripts may still differ.
+
 ## Distribution compatibility
 
 Arch Linux is the only environment tested end to end so far. The other

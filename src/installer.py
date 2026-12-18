@@ -106,7 +106,9 @@ def install(workshop, shell, integrate, log, activate=True, mute=True, tray=True
     for proc in Path("/proc").glob("[0-9]*/cmdline"):
         try:
             cmd = proc.read_bytes().replace(b"\0", b" ").decode(errors="replace")
-            if str(ENGINE / "linux-wallpaperengine.bin") in cmd or str(APP / "WE-Manager-0.9.13.AppImage") in cmd:
+            if (str(ENGINE / "linux-wallpaperengine.bin") in cmd
+                    or str(APP / "WE-Manager-0.9.13.AppImage") in cmd
+                    or str(APP / "app/we-manager") in cmd):
                 raise ValueError("Close the installed WE Manager and wallpaper renderer, then retry.")
         except (OSError, PermissionError):
             pass
@@ -139,8 +141,24 @@ def install(workshop, shell, integrate, log, activate=True, mute=True, tray=True
     backup(image, log)
     shutil.copy2(ROOT / image.name, image)
     image.chmod(0o755)
+    # The original AppImage is retained. Patch a separately extracted copy.
+    log("Preparing native wallpaper controls…")
+    app_dir = APP / "app"
+    with tempfile.TemporaryDirectory(prefix=".we-manager-", dir=APP) as tmp:
+        subprocess.run([str(image), "--appimage-extract"], cwd=tmp, check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=180)
+        extracted = Path(tmp) / "squashfs-root"
+        subprocess.run([sys.executable, str(ROOT / "patch_manager.py"),
+                        str(extracted / "resources/app.asar")], check=True)
+        old_app = backup(app_dir, log)
+        try:
+            extracted.rename(app_dir)
+        except OSError:
+            if old_app and not app_dir.exists():
+                old_app.rename(app_dir)
+            raise
     launcher = APP / "launch-we-manager-scene.sh"
-    write(launcher, '#!/bin/sh\nexec "$(dirname "$0")/WE-Manager-0.9.13.AppImage" --appimage-extract-and-run "$@"\n')
+    write(launcher, '#!/bin/sh\nroot=$(dirname "$0")\nexport APPDIR="$root/app" APPIMAGE="$root/app/AppRun"\nexec "$root/app/AppRun" "$@"\n')
     launcher.chmod(0o755)
     desktop = DATA / "applications/we-manager-scene-kit.desktop"
     quoted = str(launcher).replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%")
