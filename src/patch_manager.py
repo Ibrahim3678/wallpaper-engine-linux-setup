@@ -80,6 +80,11 @@ def patch_js(data):
             line + '\n\t\t\t\t\t\t/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LayersSection, { ...scene }),')
     replace('if (state.genres.length > 0 && !state.genres.some((g) => w.tags.includes(g))) return false;',
             'if (state.genres.length > 0 && !state.genres.some((g) => hasTag(w.tags, g))) return false;')
+    replace('function hasTag(tags, tag) {\n\tconst lower = tag.toLowerCase();\n\treturn tags.some((candidate) => candidate.toLowerCase() === lower);\n}',
+            '''function hasTag(tags, tag) {
+    const normalize = value => value.toLowerCase() === "unspecified" ? "unspecified genre" : value.toLowerCase();
+    return tags.some(candidate => normalize(candidate) === normalize(tag));
+}''')
     replace('const genreTags = tags.filter((tag) => tag !== typeTag && tag !== ageTag && !canonicalResolutionTag(tag));',
             'const genreTags = WE_GENRES.filter(({tag}) => hasTag(tags, tag)).map(({tag}) => tag);')
     replace('''{
