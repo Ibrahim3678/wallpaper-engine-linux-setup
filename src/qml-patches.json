@@ -1,0 +1,110 @@
+{
+  "modules/ii/background/Background.qml": [
+    [
+      "        required property var modelData\n        property string currentWallpaperSource: Config.options.background.wallpaperPath\n        property string previousWallpaperSource: Config.options.background.wallpaperPath\n        property bool videoRevealed: false\n\n        readonly property real splitFraction: {\n",
+      "        required property var modelData\n        property string currentWallpaperSource: Config.options.background.wallpaperPath\n        property string previousWallpaperSource: Config.options.background.wallpaperPath\n        // WE Manager external wallpaper integration\n        property bool externalWallpaperActive: false\n        readonly property bool hideLocalWallpaper: externalWallpaperActive && !GlobalStates.screenLocked && !wallpaperSafetyTriggered\n\n        FileView {\n            id: externalWallpaperState\n            path: `${Quickshell.env(\"XDG_CACHE_HOME\") || Quickshell.env(\"HOME\") + \"/.cache\"}/end4-live-wallpaper/external-active`\n            watchChanges: true\n            Component.onCompleted: reload()\n            printErrors: false\n            onFileChanged: reload()\n            onLoaded: bgRoot.externalWallpaperActive = text().trim() === \"1\"\n            onLoadFailed: (error) => {\n                bgRoot.externalWallpaperActive = false\n            }\n        }\n\n        property bool videoRevealed: false\n\n        readonly property real splitFraction: {\n"
+    ],
+    [
+      "                mipmap: true\n                smooth: true\n                layer.enabled: true\n                visible: !bgRoot.videoRevealed\n                opacity: bgRoot.videoRevealed ? 0 : 1\n            }\n\n",
+      "                mipmap: true\n                smooth: true\n                layer.enabled: true\n                visible: !bgRoot.videoRevealed && !bgRoot.hideLocalWallpaper\n                opacity: bgRoot.videoRevealed ? 0 : 1\n            }\n\n"
+    ],
+    [
+      "                mipmap: true\n                asynchronous: true\n                layer.enabled: bgRoot.wallpaperIsVideo ? false : true\n                visible: !blurLoader.active && !bgRoot.videoRevealed\n                    && (bgRoot.wallpaperAnimation === \"\" || bgRoot.transitionProgress >= 1.0)\n                    && !centeredWallpaper.centeredHidesFullWallpaper\n                opacity: centeredWallpaper.centeredFullWallpaperOpacity()\n",
+      "                mipmap: true\n                asynchronous: true\n                layer.enabled: bgRoot.wallpaperIsVideo ? false : true\n                visible: !bgRoot.hideLocalWallpaper && !blurLoader.active && !bgRoot.videoRevealed\n                    && (bgRoot.wallpaperAnimation === \"\" || bgRoot.transitionProgress >= 1.0)\n                    && !centeredWallpaper.centeredHidesFullWallpaper\n                opacity: centeredWallpaper.centeredFullWallpaperOpacity()\n"
+    ],
+    [
+      "            ShaderEffect {\n                id: transitionEffect\n                anchors.fill: parent\n                visible: !bgRoot.noWallpaperBlur && !blurLoader.active && bgRoot.wallpaperAnimation !== \"\" && !centeredWallpaper.centeredShapeActive && !bgRoot.videoRevealed\n                    && bgRoot.transitionProgress < 1.0\n\n                property var fromImage: previousWallpaper\n",
+      "            ShaderEffect {\n                id: transitionEffect\n                anchors.fill: parent\n                visible: !bgRoot.hideLocalWallpaper && !bgRoot.noWallpaperBlur && !blurLoader.active && bgRoot.wallpaperAnimation !== \"\" && !centeredWallpaper.centeredShapeActive && !bgRoot.videoRevealed\n                    && bgRoot.transitionProgress < 1.0\n\n                property var fromImage: previousWallpaper\n"
+    ],
+    [
+      "            /* Multiple wallpapers */\n            Loader {\n                id: collageLoader\n                anchors.fill: parent\n                active: Collage.enabled\n                sourceComponent: MultipleWalls {\n",
+      "            /* Multiple wallpapers */\n            Loader {\n                id: collageLoader\n                visible: !bgRoot.hideLocalWallpaper\n                anchors.fill: parent\n                active: Collage.enabled\n                sourceComponent: MultipleWalls {\n"
+    ],
+    [
+      "            /* Centered Wallpaper */\n            CenteredWallpaper {\n                id: centeredWallpaper\n                anchors.fill: parent\n                screen: bgRoot.screen\n                wallpaperPath: bgRoot.wallpaperPath\n                wallpaperIsVideo: bgRoot.wallpaperIsVideo\n            }\n\n            /* Widgets Loader */\n",
+      "            /* Centered Wallpaper */\n            CenteredWallpaper {\n                id: centeredWallpaper\n                opacity: bgRoot.hideLocalWallpaper ? 0 : 1\n                anchors.fill: parent\n                screen: bgRoot.screen\n                wallpaperPath: bgRoot.wallpaperPath\n                wallpaperIsVideo: bgRoot.wallpaperIsVideo\n            }\n\n            // The renderer is a separate Wayland surface. Supply its captured\n            // frame to widget glass without drawing a second wallpaper.\n            Image {\n                id: externalGlassWallpaper\n                anchors.fill: parent\n                source: LiveWallpaperBackdrop.path ? \"file://\" + LiveWallpaperBackdrop.path : \"\"\n                fillMode: Image.Stretch\n                cache: true\n                asynchronous: true\n                visible: false\n            }\n\n            /* Widgets Loader */\n"
+    ],
+    [
+      "\n                WidgetsLoader {\n                    screen: bgRoot.screen\n                    wallpaperItem: Collage.enabled && collageLoader.item ? collageLoader.item : wallpaper\n                    wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered\n                }\n            }\n",
+      "\n                WidgetsLoader {\n                    screen: bgRoot.screen\n                    wallpaperItem: bgRoot.hideLocalWallpaper && LiveWallpaperBackdrop.path\n                        ? externalGlassWallpaper\n                        : Collage.enabled && collageLoader.item ? collageLoader.item : wallpaper\n                    wallpaperSafetyTriggered: bgRoot.wallpaperSafetyTriggered\n                }\n            }\n"
+    ]
+  ],
+  "modules/common/Appearance.qml": [
+    [
+      "import QtQuick\nimport Quickshell\nimport qs.modules.common.functions\npragma Singleton\npragma ComponentBehavior: Bound\n",
+      "import QtQuick\nimport Quickshell\nimport qs.services\nimport qs.modules.common.functions\npragma Singleton\npragma ComponentBehavior: Bound\n"
+    ],
+    [
+      "    // Transparency. The quadratic functions were derived from analysis of hand-picked transparency values.\n    ColorQuantizer {\n        id: wallColorQuant\n        property string wallpaperPath: Config.options.background.wallpaperPath\n        property bool wallpaperIsVideo: wallpaperPath.endsWith(\".mp4\") || wallpaperPath.endsWith(\".webm\") || wallpaperPath.endsWith(\".mkv\") || wallpaperPath.endsWith(\".avi\") || wallpaperPath.endsWith(\".mov\")\n        source: Qt.resolvedUrl(wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath)\n        depth: 0 // 2^0 = 1 color\n        rescaleSize: 10\n    }\n",
+      "    // Transparency. The quadratic functions were derived from analysis of hand-picked transparency values.\n    ColorQuantizer {\n        id: wallColorQuant\n        property string wallpaperPath: LiveWallpaperBackdrop.path || Config.options.background.wallpaperPath\n        property bool wallpaperIsVideo: wallpaperPath.endsWith(\".mp4\") || wallpaperPath.endsWith(\".webm\") || wallpaperPath.endsWith(\".mkv\") || wallpaperPath.endsWith(\".avi\") || wallpaperPath.endsWith(\".mov\")\n        source: Qt.resolvedUrl(wallpaperIsVideo ? Config.options.background.thumbnailPath : wallpaperPath)\n        depth: 0 // 2^0 = 1 color\n        rescaleSize: 10\n    }\n"
+    ]
+  ],
+  "modules/common/widgets/WidgetCard.qml": [
+    [
+      "import QtQuick\nimport qs.modules.common\n\nRectangle {\n    id: root\n",
+      "import QtQuick\nimport qs.modules.common\nimport qs.services\n\nRectangle {\n    id: root\n"
+    ],
+    [
+      "        anchors.fill: parent\n        blurSource: root.widget.wallpaperItem\n        cardRadius: root.radius\n        tint: Appearance.colors.colPrimaryContainer\n        trackX: root.widget.x + root.x\n        trackY: root.widget.y + root.y\n        visible: root.glass && Config.options.background.widgets.glass.enable\n",
+      "        anchors.fill: parent\n        blurSource: root.widget.wallpaperItem\n        cardRadius: root.radius\n        preferProvidedTint: LiveWallpaperBackdrop.path !== \"\"\n        tint: Appearance.colors.colPrimaryContainer\n        tintOpacity: LiveWallpaperBackdrop.path !== \"\" ? 0.38 : 0\n        trackX: root.widget.x + root.x\n        trackY: root.widget.y + root.y\n        visible: root.glass && Config.options.background.widgets.glass.enable\n"
+    ]
+  ],
+  "modules/common/widgets/WindowGlass.qml": [
+    [
+      "    property real bottomRightRadius: cardRadius\n    property real bottomLeftRadius: cardRadius\n    property color tint: \"transparent\"\n    property bool glassEnabled: true\n    property bool fullscreenSurface: false\n    property real tintStrength: 0\n",
+      "    property real bottomRightRadius: cardRadius\n    property real bottomLeftRadius: cardRadius\n    property color tint: \"transparent\"\n    property bool preferThemeTint: false\n    property bool glassEnabled: true\n    property bool fullscreenSurface: false\n    property real tintStrength: 0\n"
+    ],
+    [
+      "\n    readonly property string wallpaper: {\n        const lockWall = Config.options.background.lockWall ?? \"\"\n        const path = GlobalStates.screenLocked && lockWall !== \"\" ? lockWall : Config.options.background.wallpaperPath\n        return /\\.(mp4|webm|mkv|avi|mov)$/.test(path) ? Config.options.background.thumbnailPath : path\n    }\n\n",
+      "\n    readonly property string wallpaper: {\n        const lockWall = Config.options.background.lockWall ?? \"\"\n        const livePath = LiveWallpaperBackdrop.path\n        const path = !GlobalStates.screenLocked && livePath !== \"\" ? livePath\n            : GlobalStates.screenLocked && lockWall !== \"\" ? lockWall : Config.options.background.wallpaperPath\n        return /\\.(mp4|webm|mkv|avi|mov)$/.test(path) ? Config.options.background.thumbnailPath : path\n    }\n\n"
+    ],
+    [
+      "                topRightRadius: root.topRightRadius\n                bottomRightRadius: root.bottomRightRadius\n                bottomLeftRadius: root.bottomLeftRadius\n                tint: root.tint\n                tintOpacity: root.tintStrength\n                flareLeft: root.flareLeft\n                flareRight: root.flareRight\n                hangLeft: root.hangLeft\n",
+      "                topRightRadius: root.topRightRadius\n                bottomRightRadius: root.bottomRightRadius\n                bottomLeftRadius: root.bottomLeftRadius\n                preferProvidedTint: root.preferThemeTint\n                tint: root.preferThemeTint ? Appearance.colors.colPrimaryContainer : root.tint\n                tintOpacity: root.preferThemeTint ? 0.45 : root.tintStrength\n                flareLeft: root.flareLeft\n                flareRight: root.flareRight\n                hangLeft: root.hangLeft\n"
+    ]
+  ],
+  "modules/common/widgets/FrostedGlass.qml": [
+    [
+      "    property real topRightRadius: cardRadius\n    property real bottomRightRadius: cardRadius\n    property real bottomLeftRadius: cardRadius\n    property color tint: \"white\"\n    property real tintOpacity: 0\n    readonly property string tintChoice: Config.options.background.widgets.glass.tint ?? \"transparent\"\n    readonly property bool tintOverride: tintChoice !== \"transparent\"\n    readonly property color washColor: tintOverride ? Appearance.getColorFromName(tintChoice) : tint\n    readonly property real washOpacity: tintOverride ? Config.options.background.widgets.glass.tintStrength : tintOpacity\n    readonly property real rimWidth: Config.options.background.widgets.glass.rimWidth\n",
+      "    property real topRightRadius: cardRadius\n    property real bottomRightRadius: cardRadius\n    property real bottomLeftRadius: cardRadius\n    property bool preferProvidedTint: false\n    property color tint: \"white\"\n    property real tintOpacity: 0\n    readonly property string tintChoice: Config.options.background.widgets.glass.tint ?? \"transparent\"\n    readonly property bool tintOverride: !preferProvidedTint && tintChoice !== \"transparent\"\n    readonly property color washColor: tintOverride ? Appearance.getColorFromName(tintChoice) : tint\n    readonly property real washOpacity: tintOverride ? Config.options.background.widgets.glass.tintStrength : tintOpacity\n    readonly property real rimWidth: Config.options.background.widgets.glass.rimWidth\n"
+    ]
+  ],
+  "modules/ii/background/widgets/AbstractBackgroundWidget.qml": [
+    [
+      "import Quickshell.Io\nimport qs\nimport qs.modules.common\nimport qs.modules.common.functions\nimport qs.modules.common.widgets.widgetCanvas\n\n",
+      "import Quickshell.Io\nimport qs\nimport qs.modules.common\nimport qs.services\nimport qs.modules.common.functions\nimport qs.modules.common.widgets.widgetCanvas\n\n"
+    ],
+    [
+      "    }\n\n    property bool wallpaperIsVideo: Config.options.background.wallpaperPath.endsWith(\".mp4\") || Config.options.background.wallpaperPath.endsWith(\".webm\") || Config.options.background.wallpaperPath.endsWith(\".mkv\") || Config.options.background.wallpaperPath.endsWith(\".avi\") || Config.options.background.wallpaperPath.endsWith(\".mov\")\n    property string wallpaperPath: wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath\n    \n    onWallpaperPathChanged: refreshPlacementIfNeeded()\n    onPlacementStrategyChanged: refreshPlacementIfNeeded()\n",
+      "    }\n\n    property bool wallpaperIsVideo: Config.options.background.wallpaperPath.endsWith(\".mp4\") || Config.options.background.wallpaperPath.endsWith(\".webm\") || Config.options.background.wallpaperPath.endsWith(\".mkv\") || Config.options.background.wallpaperPath.endsWith(\".avi\") || Config.options.background.wallpaperPath.endsWith(\".mov\")\n    property string wallpaperPath: !GlobalStates.screenLocked && LiveWallpaperBackdrop.path\n        ? LiveWallpaperBackdrop.path\n        : wallpaperIsVideo ? Config.options.background.thumbnailPath : Config.options.background.wallpaperPath\n    \n    onWallpaperPathChanged: refreshPlacementIfNeeded()\n    onPlacementStrategyChanged: refreshPlacementIfNeeded()\n"
+    ]
+  ],
+  "modules/ii/bar/BarGroup.qml": [
+    [
+      "    Rectangle {\n        id: background\n        WindowGlass {\n            anchors.fill: parent\n            glassEnabled: (parent?.fill.a ?? 0) > 0\n            cardRadius: parent?.radius ?? 0\n",
+      "    Rectangle {\n        id: background\n        WindowGlass {\n            preferThemeTint: true\n            anchors.fill: parent\n            glassEnabled: (parent?.fill.a ?? 0) > 0\n            cardRadius: parent?.radius ?? 0\n"
+    ]
+  ],
+  "modules/ii/bar/BarContent.qml": [
+    [
+      "    }\n\n    WindowGlass {\n        anchors.fill: barBackground\n        anchors.topMargin: Config.options.bar.bottom ? -root.hugFlare : 0\n        anchors.bottomMargin: Config.options.bar.bottom ? 0 : -root.hugFlare\n",
+      "    }\n\n    WindowGlass {\n        preferThemeTint: true\n        anchors.fill: barBackground\n        anchors.topMargin: Config.options.bar.bottom ? -root.hugFlare : 0\n        anchors.bottomMargin: Config.options.bar.bottom ? 0 : -root.hugFlare\n"
+    ],
+    [
+      "    Rectangle {\n        id: centerPill\n        WindowGlass {\n            anchors.fill: parent\n            anchors.leftMargin: -root.pillFlare\n            anchors.rightMargin: -root.pillFlare\n",
+      "    Rectangle {\n        id: centerPill\n        WindowGlass {\n            preferThemeTint: true\n            anchors.fill: parent\n            anchors.leftMargin: -root.pillFlare\n            anchors.rightMargin: -root.pillFlare\n"
+    ],
+    [
+      "            Rectangle {\n                id: leftMaterialPill\n                WindowGlass {\n                    anchors.fill: parent\n                    anchors.rightMargin: -root.tabFlare\n                    anchors.topMargin: Config.options.bar.bottom ? -root.tabFlare : 0\n",
+      "            Rectangle {\n                id: leftMaterialPill\n                WindowGlass {\n                    preferThemeTint: true\n                    anchors.fill: parent\n                    anchors.rightMargin: -root.tabFlare\n                    anchors.topMargin: Config.options.bar.bottom ? -root.tabFlare : 0\n"
+    ],
+    [
+      "            Rectangle {\n                id: centerMaterialPill\n                WindowGlass {\n                    anchors.fill: parent\n                    anchors.leftMargin: -root.tabFlare\n                    anchors.rightMargin: -root.tabFlare\n",
+      "            Rectangle {\n                id: centerMaterialPill\n                WindowGlass {\n                    preferThemeTint: true\n                    anchors.fill: parent\n                    anchors.leftMargin: -root.tabFlare\n                    anchors.rightMargin: -root.tabFlare\n"
+    ],
+    [
+      "            Rectangle {\n                id: rightMaterialPill\n                WindowGlass {\n                    anchors.fill: parent\n                    anchors.leftMargin: -root.tabFlare\n                    anchors.topMargin: Config.options.bar.bottom ? -root.tabFlare : 0\n",
+      "            Rectangle {\n                id: rightMaterialPill\n                WindowGlass {\n                    preferThemeTint: true\n                    anchors.fill: parent\n                    anchors.leftMargin: -root.tabFlare\n                    anchors.topMargin: Config.options.bar.bottom ? -root.tabFlare : 0\n"
+    ]
+  ]
+}

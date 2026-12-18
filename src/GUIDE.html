@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><title>Wallpaper Engine setup guide</title><style>body{max-width:780px;margin:40px auto;padding:0 20px;font:16px/1.6 system-ui;color:#e4e7ef;background:#171a22}pre{white-space:pre-wrap;font:inherit}</style><pre>WALLPAPER ENGINE FOR LINUX — SETUP GUIDE
+
+1. Before installing
+   This bundle targets x86_64 Linux with glibc 2.35 or newer.
+   Install Python 3 with Tk support for the setup window. For end4 live
+   colors and glass, ImageMagick 7 (the magick command) and systemd&#x27;s
+   user session are also needed. A working graphical Linux desktop and
+   the renderer&#x27;s system libraries are required. Close WE Manager and
+   any running Wallpaper Engine wallpaper before installing.
+
+2. Steam and your library
+   Steam must already have downloaded your Wallpaper Engine Workshop
+   items. The installer searches your Steam libraries, including common
+   Flatpak locations. Choose the folder ending in
+   steamapps/workshop/content/431960 if it is not found automatically.
+   No Steam password, API key, or Steam ID is needed to read local files.
+   If the folder is empty, download your subscribed wallpapers using
+   Steam first. You can also transfer your own downloaded Workshop
+   files from another Steam installation, respecting their licenses.
+
+3. Install
+   Run the installer and choose Install. Muting and tray support are
+   enabled by default. Uncheck either option if you prefer.
+   Leave end4 enabled if you use
+   end4-pC and its folder is detected. Browse to the folder containing
+   shell.qml if yours is elsewhere. The installer checks the QML files
+   before editing them and keeps backups of files it changes.
+   Without end4, WE Manager and Scene playback are still installed.
+
+4. Apply a wallpaper
+   Open “WE Manager (Scene support)” from your application menu.
+   In its library toolbar actions menu, choose Scan to import the
+   installed Workshop items. Select a wallpaper and choose Play
+   wallpaper. Your desktop must support the renderer&#x27;s desktop surface.
+   Wallpaper Engine wallpapers vary in feature compatibility.
+
+5. Audio and system tray
+   Settings → Performance → Always muted controls the global mute flag.
+   Settings → Display → Audio → Default wallpaper volume controls the
+   default volume. The installer sets both to mute and updates saved video
+   overrides when selected. Reopen a playing wallpaper after changing
+   the mute flag if needed.
+   Settings → System → System Tray &amp; Startup enables closing to tray.
+   Your desktop must have a system tray host. If none is available,
+   WE Manager closes normally. Use Quit in the tray menu to exit fully.
+
+6. Live colors and glass
+   With end4 enabled, the user service follows the renderer&#x27;s captured
+   frames and updates end4&#x27;s Material colors and glass. Select the
+   wallpaper-derived palette in end4&#x27;s appearance settings for automatic
+   colors. A fixed palette remains fixed. The first refresh may take a few
+   seconds. End4 must be running for the glass changes to appear.
+
+7. If something goes wrong
+   Check the installation log in the setup window. If renderer libraries
+   are missing, install the named libraries through your distribution&#x27;s
+   package manager. Confirm the correct Workshop folder in WE Manager
+   Settings. For end4, verify that you selected the right shell folder.
+   The service log is available with
+     journalctl --user -u end4-live-wallpaper-theme.service -n 50
+   Stop automatic syncing with
+     systemctl --user disable --now end4-live-wallpaper-theme.service
+   Backups with .backup- timestamps are kept beside replaced files and
+   folders. Close the affected apps before restoring a backup manually.
+
+8. Command-line setup
+   From a terminal in the download folder, run
+     chmod +x Wallpaper-Engine-Linux-Setup.run
+     ./Wallpaper-Engine-Linux-Setup.run
+   For terminal-only setup use
+     ./Wallpaper-Engine-Linux-Setup.run --cli
+   Optional flags include --workshop /path/to/431960, --shell /path/to/end4,
+   and --no-end4. Never run this installer with sudo.
+
+   Terminal options --allow-audio and --no-tray skip the respective defaults.
+</pre>

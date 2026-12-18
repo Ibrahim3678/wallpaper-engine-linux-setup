@@ -1,0 +1,12 @@
+[Unit]
+Description=Follow WE Manager live wallpaper colors in end4
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/env python3 %h/.local/lib/end4-wallpaper-kit/watch.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target
