@@ -20,7 +20,7 @@
 
 3. Install
    Run the installer and choose Install. Muting and tray support are
-   enabled by default. Uncheck either option if you prefer.
+   and startup are enabled by default. Uncheck any option you prefer.
    Leave end4 enabled if you use
    end4-pC and its folder is detected. Browse to the folder containing
    shell.qml if yours is elsewhere. The installer checks the QML files
@@ -43,6 +43,13 @@
    Settings → System → System Tray &amp; Startup enables closing to tray.
    Your desktop must have a system tray host. If none is available,
    WE Manager closes normally. Use Quit in the tray menu to exit fully.
+   Startup uses the desktop&#x27;s XDG autostart support. If your compositor
+   does not run XDG autostart entries, enable them in your session setup.
+   For a standalone Hyprland session, you can add this line to your
+   Hyprland configuration when XDG autostart is unavailable
+     exec-once = ~/.local/share/we-manager-scene/launch-we-manager-scene.sh --minimized
+   Use only one startup mechanism. Settings → System can also toggle
+   startup and minimized launch.
 
 6. Live colors and glass
    With end4 enabled, the user service follows the renderer&#x27;s captured
@@ -70,7 +77,7 @@
    For terminal-only setup use
      ./Wallpaper-Engine-Linux-Setup.run --cli
    Optional flags include --workshop /path/to/431960, --shell /path/to/end4,
-   and --no-end4. Never run this installer with sudo.
+   and --no-end4, --no-startup, --no-tray, and --allow-audio. Never run this installer with sudo.
 
    Terminal options --allow-audio and --no-tray skip the respective defaults.
 </pre>

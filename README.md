@@ -1,6 +1,6 @@
 # Wallpaper Engine Linux Setup
 
-A user-local graphical installer for WE Manager, its Scene renderer, and optional end4-pC live colors and glass. It detects local Steam Workshop libraries, enables muted playback and system tray behavior by default, and includes a setup guide.
+A user-local graphical installer for WE Manager, its Scene renderer, and optional end4-pC live colors and glass. It detects local Steam Workshop libraries, enables muted playback, system tray behavior, and login startup by default, and includes a setup guide.
 
 ## Install
 
@@ -14,6 +14,36 @@ chmod +x setup.sh
 The setup program downloads the pinned upstream releases and checks their SHA-256 hashes. It requires x86_64 Linux with glibc 2.35+, Python 3 with Tk, and tar. Optional end4 integration also requires ImageMagick 7 and a systemd user session. Your desktop needs a system tray host to keep the manager visible in the tray. Do not run as root.
 
 Use `./setup.sh --cli` for terminal setup. See [the guide](src/GUIDE.html) for Steam library selection, playback, settings and troubleshooting. Existing settings and replaced files are backed up.
+
+## Distribution compatibility
+
+Arch Linux is the only environment tested end to end so far. The other
+entries meet the **glibc version requirement** based on their package
+repositories. They still need a real installation and playback test.
+
+| Distribution | Evidence | Status |
+| --- | --- | --- |
+| Arch Linux x86_64 | [Arch glibc package](https://archlinux.org/packages/core/x86_64/glibc/) | Tested |
+| Ubuntu 22.04 LTS x86_64 | [glibc 2.35](https://packages.ubuntu.com/jammy/libc6) | Expected |
+| Ubuntu 24.04 LTS x86_64 | [glibc 2.39](https://packages.ubuntu.com/en/noble/amd64/libc-bin) | Expected |
+| Debian 12 x86_64 | [glibc 2.36](https://packages.debian.org/bookworm/libc6) | Expected |
+| Fedora 42 x86_64 | [glibc 2.41](https://packages.fedoraproject.org/pkgs/glibc/sysroot-x86_64-fc42-glibc/) | Expected |
+| Alpine / musl or ARM | This release targets x86_64 glibc | Unsupported |
+
+A matching glibc version alone does not establish full compatibility.
+The renderer also needs its runtime libraries and a supported desktop
+surface. end4 integration requires a compatible end4-pC version,
+ImageMagick 7, and a systemd user session. The desktop must provide a
+system tray and run XDG autostart entries. Some standalone compositors
+need a startup command. See the [setup guide](src/GUIDE.html).
+
+## Start on login
+
+The installer enables WE Manager's login startup and starts it minimized
+when tray support is enabled. You can change this in Settings → System.
+If your compositor does not process XDG autostart, follow the guide's
+compositor instructions. The manager restores saved wallpaper state when
+available.
 
 ## Attribution and licenses
 

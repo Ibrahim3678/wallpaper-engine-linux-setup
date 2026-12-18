@@ -96,7 +96,7 @@ def prerequisites(integrate):
             raise ValueError("Install " + command + " first, or turn off end4 integration.")
 
 
-def install(workshop, shell, integrate, log, activate=True, mute=True, tray=True):
+def install(workshop, shell, integrate, log, activate=True, mute=True, tray=True, startup=True):
     prerequisites(integrate)
     if workshop and not Path(workshop).expanduser().is_dir():
         raise ValueError("The selected Workshop folder does not exist.")
@@ -160,6 +160,9 @@ def install(workshop, shell, integrate, log, activate=True, mute=True, tray=True
         settings["engineFlags"] = {**(settings.get("engineFlags") or {}), "silent": True}
     if tray:
         settings["trayEnabled"] = True
+    if startup:
+        settings["autostartEnabled"] = True
+        settings["autostartMinimized"] = bool(tray or settings.get("trayEnabled"))
     if cfg.exists():
         shutil.copy2(cfg, cfg.with_name(cfg.name + ".backup-" + STAMP))
     write(cfg, json.dumps(settings, indent=2) + "\n")
@@ -183,6 +186,16 @@ def install(workshop, shell, integrate, log, activate=True, mute=True, tray=True
         log("Wallpaper audio muted by default, including saved video overrides.")
     if tray:
         log("System tray enabled. Closing the window will hide it when a tray host is available.")
+    if startup:
+        # Use the same entry as WE Manager's own System settings.
+        autostart = HOME / ".config/autostart/we-manager.desktop"
+        if autostart.exists():
+            shutil.copy2(autostart, autostart.with_name(autostart.name + ".backup-" + STAMP))
+        minimized = " --minimized" if settings["autostartMinimized"] else ""
+        write(autostart, '[Desktop Entry]\nType=Application\nName=WE Manager\nExec="' +
+              quoted + '"' + minimized +
+              '\nTerminal=false\nX-GNOME-Autostart-enabled=true\n')
+        log("Start on login enabled. Your desktop must run XDG autostart entries.")
     if integrate:
         log("Installing end4 live color and glass integration…")
         for p, content in plan.items():
@@ -260,8 +273,10 @@ def gui():
     ttk.Button(row2, text="Browse", command=lambda: browse(shell)).pack(side="left", padx=(8, 0))
     mute = tk.BooleanVar(value=True)
     tray = tk.BooleanVar(value=True)
+    startup = tk.BooleanVar(value=True)
     ttk.Checkbutton(setup, text="Mute wallpaper audio by default", variable=mute).pack(anchor="w", pady=(8, 0))
     ttk.Checkbutton(setup, text="Keep WE Manager in the system tray when closed", variable=tray).pack(anchor="w")
+    ttk.Checkbutton(setup, text="Start WE Manager when I log in", variable=startup).pack(anchor="w")
     ttk.Label(setup, text="Close WE Manager and its wallpaper renderer before installing. Existing files are backed up.",
               wraplength=630).pack(anchor="w", pady=12)
     guide_text = tk.Text(guide, wrap="word", height=18, padx=10, pady=10)
@@ -288,14 +303,14 @@ def gui():
         root.after(150, poll)
     def start():
         w, sh, en = workshop.get().strip(), shell.get().strip(), enabled.get()
-        mu, tr = mute.get(), tray.get()
+        mu, tr, st = mute.get(), tray.get(), startup.get()
         if not w and not messagebox.askyesno("Workshop folder", "Continue without a Workshop folder? You can set it later."):
             return
         button.configure(state="disabled")
         tabs.select(progress)
         def run():
             try:
-                install(w, sh, en, lambda msg: messages.put(("log", msg)), mute=mu, tray=tr)
+                install(w, sh, en, lambda msg: messages.put(("log", msg)), mute=mu, tray=tr, startup=st)
                 messages.put(("done", "Installation complete."))
             except Exception as exc:
                 messages.put(("error", "Setup stopped: " + str(exc)))
@@ -314,12 +329,13 @@ if __name__ == "__main__":
     parser.add_argument("--no-end4", action="store_true")
     parser.add_argument("--allow-audio", action="store_true")
     parser.add_argument("--no-tray", action="store_true")
+    parser.add_argument("--no-startup", action="store_true")
     args = parser.parse_args()
     if args.cli:
         folders = steam_folders()
         workshop = args.workshop if args.workshop is not None else (str(folders[0]) if folders else "")
         install(workshop, args.shell, not args.no_end4 and Path(args.shell).is_dir(), print,
-                mute=not args.allow_audio, tray=not args.no_tray)
+                mute=not args.allow_audio, tray=not args.no_tray, startup=not args.no_startup)
     else:
         try:
             gui()
